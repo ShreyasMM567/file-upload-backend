@@ -17,7 +17,6 @@ vendor/
 
 # Go modules
 go.sum
-go.mod   # optional if you want to ignore mod files (usually keep them)
 
 # IDE / Editor files
 .idea/
@@ -32,3 +31,7 @@ Thumbs.db
 
 # Temporary files
 tmp/
+
+#storage uploads
+cmd/server/internal/storage/chunks/
+cmd/server/internal/storage/final/
