@@ -46,6 +46,7 @@ func main() {
 	r.POST("/start", api.StartUploadHandler(store, uploadDir))
 	r.PUT("/upload/:sessionId", api.UploadChunkHandler(store))
 	r.HEAD("/upload/:sessionId", api.HeadUploadHandler(store))
+	r.POST("/complete/:sessionId", api.CompleteUploadHandler(store))
 
 	fmt.Println("Server running on :8080")
 	if err := r.Run(":8080"); err != nil {
