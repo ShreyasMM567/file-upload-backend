@@ -13,7 +13,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func StartUploadHandler(store *store.MemoryStore, uploadDir string) gin.HandlerFunc {
+func StartUploadHandler(store *store.RedisStore, uploadDir string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req struct {
 			Filename  string `json:"filename"`

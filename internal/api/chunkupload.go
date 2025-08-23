@@ -14,12 +14,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func UploadChunkHandler(store *store.MemoryStore) gin.HandlerFunc {
+func UploadChunkHandler(store *store.RedisStore) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		sessionID := c.Param("sessionId")
-		session, ok := store.Get(sessionID)
+		session, ok, err := store.Get(sessionID)
+		if err != nil {
+			c.JSON(500, gin.H{"error": err.Error()})
+			return
+		}
 		if !ok {
-			c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
+			c.JSON(404, gin.H{"error": "session not found"})
 			return
 		}
 
@@ -30,7 +34,7 @@ func UploadChunkHandler(store *store.MemoryStore) gin.HandlerFunc {
 			return
 		}
 		var start, end, total int64
-		_, err := fmt.Sscanf(contentRange, "bytes %d-%d/%d", &start, &end, &total)
+		_, err = fmt.Sscanf(contentRange, "bytes %d-%d/%d", &start, &end, &total)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid Content-Range"})
 			return
@@ -72,6 +76,11 @@ func UploadChunkHandler(store *store.MemoryStore) gin.HandlerFunc {
 		session.Received = utils.MergeRanges(session.Received)
 		session.UpdatedAt = time.Now()
 		session.Mu.Unlock()
+
+		if err := store.Update(session); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update session in redis"})
+			return
+		}
 
 		status := "partial"
 		if utils.HighestContiguous(session.Received) >= session.TotalSize {

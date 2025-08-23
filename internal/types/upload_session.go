@@ -11,6 +11,7 @@ type UploadSession struct {
 	Filename  string      `json:"filename"`
 	TotalSize int64       `json:"totalSize"`
 	Received  []ByteRange `json:"received"`
+	Completed bool        `json:"completed"`
 	CreatedAt time.Time   `json:"createdAt"`
 	UpdatedAt time.Time   `json:"updatedAt"`
 

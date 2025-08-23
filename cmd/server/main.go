@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/ShreyasMM567/file-upload-backend/internal/api"
 	"github.com/ShreyasMM567/file-upload-backend/internal/store"
@@ -31,7 +32,7 @@ func main() {
 		panic(err)
 	}
 
-	store := store.NewMemoryStore()
+	store := store.NewRedisStore("localhost:6379", "", 0, 24*time.Hour)
 
 	r := gin.Default()
 	r.Use(cors.New(cors.Config{

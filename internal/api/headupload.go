@@ -9,12 +9,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func HeadUploadHandler(store *store.MemoryStore) gin.HandlerFunc {
+func HeadUploadHandler(store *store.RedisStore) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		sessionID := c.Param("sessionId")
-		session, ok := store.Get(sessionID)
+		session, ok, err := store.Get(sessionID)
+		if err != nil {
+			c.JSON(500, gin.H{"error": err.Error()})
+			return
+		}
 		if !ok {
-			c.Status(http.StatusNotFound)
+			c.JSON(404, gin.H{"error": "session not found"})
 			return
 		}
 
