@@ -1,0 +1,28 @@
+Client           Server                 MemoryStore          UploadsDir
+  |                |                        |                    |
+  |-- POST /start -->|                        |                    |
+  |                 |--- Create sessionID --->|                    |
+  |                 |--- Create UploadSession -->|                 |
+  |                 |                         |                    |
+  |                 |--- Preallocate file ------------------------->|
+  |<-- 200 OK {sessionId, uploadUrl} --------|                    |
+  |                 |                        |                    |
+  |-- PUT /upload/:sessionId (chunk1) ------>|                    |
+  |                 |--- Get session -------->|                    |
+  |                 |                        |                    |
+  |                 |--- Write chunk1 at offset ----------------->|
+  |                 |--- Update session.Received --------------->|
+  |<-- 200 OK {status: partial} ------------|                    |
+  |                 |                        |                    |
+  |-- PUT /upload/:sessionId (chunk2) ------>|                    |
+  |                 |--- Get session -------->|                    |
+  |                 |                        |                    |
+  |                 |--- Write chunk2 at offset ----------------->|
+  |                 |--- Update session.Received --------------->|
+  |<-- 200 OK {status: partial} ------------|                    |
+  |-- PUT /upload/:sessionId (last chunk) -->|                    |
+  |                 |--- Get session -------->|                    |
+  |                 |                        |                    |
+  |                 |--- Write last chunk ------------------------>|
+  |                 |--- Update session.Received --------------->|
+  |<-- 200 OK {status: complete} -----------|                    |
